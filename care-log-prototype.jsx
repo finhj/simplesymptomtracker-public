@@ -3,14 +3,14 @@ import { Plus, Lock, Search, X, ChevronLeft, Check, Trash2, FileText, Copy } fro
 
 const STORAGE_KEY = "care-log-vault-v1";
 const PBKDF2_ITERATIONS = 300000;
-const MAX_TRACKERS = 20; // Personal build â the real free-tier cap (3) only matters once there's an actual entitlement system with other users to enforce it against.
+const MAX_TRACKERS = 20; // Personal build — the real free-tier cap (3) only matters once there's an actual entitlement system with other users to enforce it against.
 const MAX_MEDICATIONS = 15;
 
 // Canonical storage is always Celsius; display converts at the edges.
-// Verified against CDC / Harvard Health / Cleveland Clinic / AAP-aligned study â see verified-facts-log.md
-const FEVER_C = 38.0;        // 100.4Â°F
-const LOW_GRADE_C = 37.5;    // 99.5Â°F â corrected from an earlier unverified 99Â°F
-const ELEVATED_C = 37.17;    // 98.9Â°F â user's explicit choice, below the 99.1Â°F literature value (which itself sat within genuine source disagreement â see verified-facts-log.md)
+// Verified against CDC / Harvard Health / Cleveland Clinic / AAP-aligned study — see verified-facts-log.md
+const FEVER_C = 38.0;        // 100.4°F
+const LOW_GRADE_C = 37.5;    // 99.5°F — corrected from an earlier unverified 99°F
+const ELEVATED_C = 37.17;    // 98.9°F — user's explicit choice, below the 99.1°F literature value (which itself sat within genuine source disagreement — see verified-facts-log.md)
 
 function cToF(c) { return (c * 9) / 5 + 32; }
 function fToC(f) { return ((f - 32) * 5) / 9; }
@@ -20,7 +20,7 @@ function displayTemp(celsius, system) {
 function toCelsius(value, system) {
   return system === "imperial" ? fToC(value) : value;
 }
-function tempUnitLabel(system) { return system === "imperial" ? "Â°F" : "Â°C"; }
+function tempUnitLabel(system) { return system === "imperial" ? "°F" : "°C"; }
 
 const ink = "#232320";
 const inkSoft = "#7A7362";
@@ -49,7 +49,7 @@ const TEMPLATES = [
     searchTerms: ["cough", "runny nose", "sore throat", "flu", "cold", "congestion"],
     description: "Temperature, cough, sore throat, congestion",
     trackers: [
-      { name: "Temperature", type: "temperature", unit: "Â°F" },
+      { name: "Temperature", type: "temperature", unit: "°F" },
       { name: "Cough", type: "scale", scaleMax: 5 },
       { name: "Sore throat", type: "scale", scaleMax: 5 },
       { name: "Congestion", type: "scale", scaleMax: 5 },
@@ -100,7 +100,7 @@ const TEMPLATES = [
     description: "Ear pain, temperature, fussiness",
     trackers: [
       { name: "Ear pain", type: "scale", scaleMax: 5 },
-      { name: "Temperature", type: "temperature", unit: "Â°F" },
+      { name: "Temperature", type: "temperature", unit: "°F" },
       { name: "Fussiness", type: "scale", scaleMax: 5 },
     ],
   },
@@ -113,19 +113,19 @@ const TEMPLATES = [
     trackers: [
       { name: "Pain", type: "scale", scaleMax: 5 },
       { name: "Incision looks okay", type: "boolean" },
-      { name: "Temperature", type: "temperature", unit: "Â°F" },
+      { name: "Temperature", type: "temperature", unit: "°F" },
     ],
   },
   {
     id: "multiple-sclerosis",
     label: "Multiple Sclerosis",
-    // Genuinely has both physical and cognitive/emotional symptoms â tagged under
+    // Genuinely has both physical and cognitive/emotional symptoms — tagged under
     // both categories rather than forced into one, per the multi-category decision.
     category: ["Physical Health & Illnesses", "Mental Health & Illnesses"],
     searchTerms: ["ms", "multiple sclerosis", "fatigue", "relapse", "flare", "numbness", "spasticity"],
-    description: "Fatigue, mobility, cognitive fog, and more â verified against National MS Society, MS Society UK, and NINDS",
+    description: "Fatigue, mobility, cognitive fog, and more — verified against National MS Society, MS Society UK, and NINDS",
     trackers: [
-      // Core three first, so they're what auto-preselects on the free tier â
+      // Core three first, so they're what auto-preselects on the free tier —
       // the most prevalent symptoms per every source checked.
       { name: "Fatigue", type: "scale", scaleMax: 5 },
       { name: "Mobility / balance", type: "scale", scaleMax: 5 },
@@ -137,9 +137,9 @@ const TEMPLATES = [
       { name: "Bowel symptoms", type: "scale", scaleMax: 5 },
       { name: "Vision problems", type: "boolean" }, // often episodic rather than a steady daily severity
       { name: "Sleep quality", type: "scale", scaleMax: 5 },
-      { name: "Falls", type: "number" }, // count per day â frequency matters more than yes/no
+      { name: "Falls", type: "number" }, // count per day — frequency matters more than yes/no
       // Depression: a plain 0-10 self-report scale for now, not a scored clinical
-      // instrument â PHQ-9 (public domain, cleared) or a licensed Goldberg
+      // instrument — PHQ-9 (public domain, cleared) or a licensed Goldberg
       // adaptation could replace this later via the questionnaire tracker type,
       // but this needs nothing pending on licensing and works today.
       { name: "Depression", type: "scale", scaleMax: 10 },
@@ -153,16 +153,16 @@ const TEMPLATES = [
 ];
 
 // Display order for browse-view category headers. A template can belong to more
-// than one category and will render under each â category is a discovery aid, not
+// than one category and will render under each — category is a discovery aid, not
 // an exclusive clinical classification.
 const CATEGORY_ORDER = ["Common Illnesses", "Physical Health & Illnesses", "Mental Health & Illnesses"];
 
 // ---------- Questionnaire tracker type ----------
 // Generic infrastructure for score-based, multi-question clinical instruments
 // (PHQ-9, GAD-7, a licensed Goldberg adaptation, etc.). No real instrument content
-// lives here yet â PHQ-9/GAD-7 are licensing-cleared but not yet built in, and the
+// lives here yet — PHQ-9/GAD-7 are licensing-cleared but not yet built in, and the
 // Goldberg adaptation is still blocked on an unresolved licensing question (see
-// licensing-log.md). Nothing with licenseStatus "needs-review" is selectable â
+// licensing-log.md). Nothing with licenseStatus "needs-review" is selectable —
 // that's enforced in code below, not just written down as a policy.
 //
 // The one entry here is a deliberately generic placeholder: entirely original text,
@@ -171,7 +171,7 @@ const CATEGORY_ORDER = ["Common Illnesses", "Physical Health & Illnesses", "Ment
 const QUESTIONNAIRES = [
   {
     id: "example-checkin",
-    name: "Example Check-In (test placeholder â not a real clinical instrument)",
+    name: "Example Check-In (test placeholder — not a real clinical instrument)",
     description: "Demonstration only. Swap for a real, licensed instrument before this is meant for real use.",
     licenseStatus: "original-work", // genuinely original placeholder text, not derived from any real instrument
     attribution: "Placeholder content for testing the questionnaire mechanism only.",
@@ -256,7 +256,7 @@ function isoToLocalInput(iso) {
   return local.toISOString().slice(0, 16);
 }
 // Groups meds that display at the same minute (e.g. two given together) into one
-// row instead of repeating the timestamp â "3:15 PM â Ibuprofen 200mg, Tylenol 500mg"
+// row instead of repeating the timestamp — "3:15 PM — Ibuprofen 200mg, Tylenol 500mg"
 // rather than two separate lines. Grouping by the *displayed* time (not raw timestamp)
 // means it works even if the two were logged a few seconds apart in separate taps.
 function groupMedsByDisplayTime(sortedMeds) {
@@ -275,14 +275,14 @@ function groupMedsByDisplayTime(sortedMeds) {
 function medLabel(m) {
   return m.name + (m.dose ? ` ${m.dose}` : "");
 }
-// Deterministic color per medication name â same drug always gets the same color,
+// Deterministic color per medication name — same drug always gets the same color,
 // across sessions and re-renders, without needing to track any assignment order.
 const MED_COLOR_PALETTE = ["#2563EB", "#9333EA", "#D97706", "#16A34A", "#DB2777", "#4F46E5", "#0D9488", "#EA580C", "#C026D3", "#65A30D"];
 function medColorForName(name) {
   const key = (name || "").trim().toLowerCase();
-  // FNV-1a â the previous simple polynomial hash (hash*31+char) distributes poorly
-  // when reduced with a small modulus like the palette length, since 31 â¡ -1 (mod 8)
-  // makes the low bits cycle instead of spreading out â that's what caused the
+  // FNV-1a — the previous simple polynomial hash (hash*31+char) distributes poorly
+  // when reduced with a small modulus like the palette length, since 31 ≡ -1 (mod 8)
+  // makes the low bits cycle instead of spreading out — that's what caused the
   // reported collisions (three different drugs landing on the same color).
   let hash = 2166136261;
   for (let i = 0; i < key.length; i++) {
@@ -295,7 +295,7 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-// ---------- Lightweight sparkline (no chart library â fast load) ----------
+// ---------- Lightweight sparkline (no chart library — fast load) ----------
 function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flaggedPeriods, domain, onViewChange }) {
   const svgRef = useRef(null);
   const gestureRef = useRef(null);
@@ -313,7 +313,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
     minY = unitSystem === "imperial" ? 95 : 35;
     maxY = unitSystem === "imperial" ? 106 : 41;
   } else if (kind === "number") {
-    // No fixed range for a general numeric tracker (unlike severity's fixed 0-max) â
+    // No fixed range for a general numeric tracker (unlike severity's fixed 0-max) —
     // scale to the actual logged values, with padding so the line isn't pinned to the edges.
     const vals = points.map((p) => p.v);
     const dataMin = Math.min(...vals);
@@ -330,7 +330,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
   const elevatedLine = kind === "temperature" ? displayTemp(ELEVATED_C, unitSystem) : null;
   const unit = kind === "temperature" ? tempUnitLabel(unitSystem) : "";
   const xs = display.map((p) => p.t);
-  // Prefer the shared domain (same timeline across every tracker + med chart) â fall
+  // Prefer the shared domain (same timeline across every tracker + med chart) — fall
   // back to this chart's own data only if no shared domain was supplied.
   const minX = domain ? domain.minX : Math.min(...xs);
   const maxX = domain ? domain.maxX : Math.max(...xs);
@@ -365,7 +365,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
   }
 
   // Midnight (local time) boundaries within the visible range, so a new day is
-  // visually obvious on a multi-day chart. Capped â past a certain point the lines
+  // visually obvious on a multi-day chart. Capped — past a certain point the lines
   // would sit close enough together to be visual noise rather than a useful cue,
   // so this quietly steps back to relying on the start/end axis labels instead.
   const MAX_DAY_LINES = 10;
@@ -379,7 +379,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
     }
   }
   const showDayLines = dayBoundaries.length > 0 && dayBoundaries.length <= MAX_DAY_LINES;
-  // Alternating background shading between days â every other day segment (using
+  // Alternating background shading between days — every other day segment (using
   // the same boundaries as the dotted lines) gets a faint neutral tint, giving a
   // "zebra stripe" rhythm across the timeline without needing any text labels.
   const daySegments = showDayLines
@@ -392,7 +392,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
 
   // ---------- Pinch-to-zoom / drag-to-pan ----------
   // Uses refs (not state) to track an in-progress gesture so intermediate touchmove
-  // events don't each trigger a full re-render â only the resulting domain change does,
+  // events don't each trigger a full re-render — only the resulting domain change does,
   // via onViewChange, which is owned by the parent so every chart stays in sync.
   function touchDistance(t0, t1) {
     const dx = t0.clientX - t1.clientX;
@@ -448,7 +448,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
   // vertically so their diagonal lines don't run through each other.
   const medSpan = Math.max(maxX - minX, 1);
   const medPad = medSpan * 0.05;
-  // Medications and treatments share one timeline of "clinical events" â same
+  // Medications and treatments share one timeline of "clinical events" — same
   // positioning, staggering, and per-name coloring, distinguished only by marker
   // shape (diamond vs. circle) since they're conceptually the same shape of thing
   // (something administered at a point in time), just self-taken vs. clinic-given.
@@ -459,7 +459,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
     .map((m) => ({ ...m, t: new Date(m.timestamp).getTime() }))
     .filter((m) => m.t >= minX - medPad && m.t <= maxX + medPad)
     .sort((a, b) => a.t - b.t);
-  // Chart markers: one marker per individual dose/session, never merged â two things
+  // Chart markers: one marker per individual dose/session, never merged — two things
   // taken together are still two separate events and get two separate, differently-
   // colored markers, even though they're staggered close together for visibility. The
   // grouped/combined version (chartMedGroups below) is only used for the readable
@@ -471,7 +471,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
     id: g.items[0].id,
   }));
   // Medication/treatment markers get their own row below the plot, not inside the
-  // temperature/value range â this keeps them visually distinct from real data
+  // temperature/value range — this keeps them visually distinct from real data
   // points regardless of how low a reading happens to be.
   const MED_ROW_GAP = 10;
   const medBaseY = height + MED_ROW_GAP;
@@ -486,7 +486,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
   });
   // Bounded label set so the chart stays clean at every zoom level, not just some of
   // them. When there's room, label every point. When zoomed out to many points, don't
-  // go silent â always surface the most recent reading and the peak, tagged so it's
+  // go silent — always surface the most recent reading and the peak, tagged so it's
   // clear why those two specifically are called out.
   const MAX_LABEL_ALL = 8;
   let valueLabels = [];
@@ -532,7 +532,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
         onTouchCancel={handleTouchEnd}
         role="img"
         aria-label={`Trend chart from ${fmtAxisTime(minX)} to ${fmtAxisTime(maxX)}, scale ${minY} to ${maxY}${unit}, latest value ${last.v.toFixed(1)}${unit}${staggeredMeds.length ? `. Medications in range: ${staggeredMeds.map(medLabel).join("; ")}` : ""}${flaggedPeriodBands.length ? `. Flagged periods: ${flaggedPeriodBands.map((p) => p.label).join("; ")}` : ""}`}>
-        {/* Alternating day shading renders first, as the bottom-most layer â a faint
+        {/* Alternating day shading renders first, as the bottom-most layer — a faint
             neutral rhythm marking calendar days, never competing with the fever band,
             flagged periods, or the data itself for visual attention. */}
         {daySegments.map((s, i) =>
@@ -541,7 +541,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
           ) : null
         )}
         {/* Flagged periods (relapses, flares, etc.) render next, as a background band
-            behind everything else â a labeled stretch of time, not a specific reading. */}
+            behind everything else — a labeled stretch of time, not a specific reading. */}
         {flaggedPeriodBands.map((p) => (
           <g key={p.id}>
             <rect x={p.x1} y={pad} width={Math.max(p.x2 - p.x1, 2)} height={height - pad * 2} fill={amberSoft} opacity={0.6} />
@@ -588,7 +588,7 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
           />
         ))}
         {/* Temperature values written next to each point when there's room. Once a
-            chart has more points than fit cleanly, it doesn't go silent â it always
+            chart has more points than fit cleanly, it doesn't go silent — it always
             shows the most recent reading and the peak, tagged, so there's never a
             zoom level where the chart has numbers everywhere or nowhere. */}
         {valueLabels.map((l, i) => (
@@ -609,9 +609,9 @@ function Sparkline({ points, kind, unitSystem, scaleMax, meds, treatments, flagg
             </text>
           </g>
         ))}
-        {/* One marker per individual dose/session, colored by name â two things taken
+        {/* One marker per individual dose/session, colored by name — two things taken
             together are still two markers, just staggered close together, never
-            merged into one. Diamonds are medications, circles are treatments â same
+            merged into one. Diamonds are medications, circles are treatments — same
             positioning and coloring, shape is the only difference. Below the plot,
             in their own row, so they can never be confused with the actual data dots.
             The "Medications & treatments in view" list below is the readable source
@@ -689,7 +689,7 @@ export default function CareLog() {
   const [trackers, setTrackers] = useState([]);
   const [entries, setEntries] = useState([]);
   const [meds, setMeds] = useState([]);
-  const [concerns, setConcerns] = useState([]); // [{id, name}] â health concerns like "Cold/Flu", "Allergies"
+  const [concerns, setConcerns] = useState([]); // [{id, name}] — health concerns like "Cold/Flu", "Allergies"
   const [profile, setProfile] = useState({ ageYears: "", ageMonths: "", ethnicity: "", unitSystem: "imperial" });
   const [profileDraft, setProfileDraft] = useState({ ageYears: "", ageMonths: "", ethnicity: "" });
 
@@ -711,14 +711,14 @@ export default function CareLog() {
   const [newConcernName, setNewConcernName] = useState("");
   const [dashboardViewMode, setDashboardViewMode] = useState("all"); // "all" | "byConcern"
 
-  const [customTrackerDefs, setCustomTrackerDefs] = useState([]); // [{id, name, type, scaleMax}] â reusable, not tied to any one addition
-  const [flaggedPeriods, setFlaggedPeriods] = useState([]); // [{id, concernId, label, startDate, endDate, deletedAt}] â relapses, flares, or any other labeled period
-  const [treatments, setTreatments] = useState([]); // [{id, name, dose, timestamp, deletedAt}] â ECT, ketamine infusions, chemo, physical therapy, etc.; same shape as meds but clinic-administered, not self-taken
+  const [customTrackerDefs, setCustomTrackerDefs] = useState([]); // [{id, name, type, scaleMax}] — reusable, not tied to any one addition
+  const [flaggedPeriods, setFlaggedPeriods] = useState([]); // [{id, concernId, label, startDate, endDate, deletedAt}] — relapses, flares, or any other labeled period
+  const [treatments, setTreatments] = useState([]); // [{id, name, dose, timestamp, deletedAt}] — ECT, ketamine infusions, chemo, physical therapy, etc.; same shape as meds but clinic-administered, not self-taken
   const [treatmentName, setTreatmentName] = useState("");
   const [treatmentDetail, setTreatmentDetail] = useState("");
   const [treatmentMedNames, setTreatmentMedNames] = useState([]); // medications given as part of the treatment being logged
   const [treatmentNewMedName, setTreatmentNewMedName] = useState("");
-  const [notes, setNotes] = useState([]); // [{id, text, timestamp, concernIds, deletedAt}] â time-grounded free-text context that doesn't fit a structured tracker
+  const [notes, setNotes] = useState([]); // [{id, text, timestamp, concernIds, deletedAt}] — time-grounded free-text context that doesn't fit a structured tracker
   const [noteText, setNoteText] = useState("");
   const [noteConcernIds, setNoteConcernIds] = useState([]);
   const [noteNewConcernName, setNoteNewConcernName] = useState("");
@@ -791,7 +791,7 @@ export default function CareLog() {
       skippedInitialPersist.current = true;
       return;
     }
-    // Debounced, not immediate â logging again before a prior save finishes used to
+    // Debounced, not immediate — logging again before a prior save finishes used to
     // start a second, overlapping save. Async writes don't guarantee completion
     // order, so an in-flight older save could finish after a newer one and silently
     // overwrite it with a stale snapshot missing the most recent entry. Waiting for
@@ -805,11 +805,11 @@ export default function CareLog() {
     }, 500);
 
     // Safety net: an abrupt tab close or app-backgrounding doesn't reliably run
-    // effect cleanup, especially on mobile â a pending debounced save could simply
+    // effect cleanup, especially on mobile — a pending debounced save could simply
     // never fire, silently losing whatever was logged in the last half-second.
     // visibilitychange (not beforeunload, which mobile Safari especially tends not
     // to fire reliably) flushes any pending save immediately the moment the app
-    // stops being visible, using this render's current â and therefore latest â
+    // stops being visible, using this render's current — and therefore latest —
     // state via closure.
     function flushOnHide() {
       if (document.visibilityState === "hidden" && persistDebounceRef.current) {
@@ -827,7 +827,7 @@ export default function CareLog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackers, entries, meds, profile, concerns, customTrackerDefs, flaggedPeriods, treatments, notes]);
 
-  // ---------- Setup (first run â create passcode) ----------
+  // ---------- Setup (first run — create passcode) ----------
   async function handleCreatePasscode() {
     setErrorMsg("");
     if (passcodeInput.length < 4) {
@@ -845,7 +845,7 @@ export default function CareLog() {
     cryptoKeyRef.current = key;
     setPasscodeInput("");
     setPasscodeConfirm("");
-    setPhase("setup-profile"); // don't persist yet â collect the (mostly optional) profile first
+    setPhase("setup-profile"); // don't persist yet — collect the (mostly optional) profile first
   }
 
   async function handleSaveProfile() {
@@ -853,7 +853,7 @@ export default function CareLog() {
     const ageYears = profileDraft.ageYears === "" ? null : parseInt(profileDraft.ageYears, 10);
     const ageMonths = profileDraft.ageMonths === "" ? null : parseInt(profileDraft.ageMonths, 10);
     if ((ageYears === null || isNaN(ageYears)) && (ageMonths === null || isNaN(ageMonths))) {
-      setErrorMsg("Age is required â years, or months for an infant.");
+      setErrorMsg("Age is required — years, or months for an infant.");
       return;
     }
     const nextProfile = {
@@ -863,7 +863,7 @@ export default function CareLog() {
       unitSystem: "imperial",
     };
     if (!cryptoKeyRef.current || !saltRef.current) {
-      setErrorMsg("Something went wrong setting up encryption â please go back and re-create your passcode.");
+      setErrorMsg("Something went wrong setting up encryption — please go back and re-create your passcode.");
       return;
     }
     try {
@@ -876,7 +876,7 @@ export default function CareLog() {
       setPhase("ready");
     } catch (e) {
       console.error("care-log: failed to save profile", e);
-      setErrorMsg("Couldn't save â check your connection and try Continue again.");
+      setErrorMsg("Couldn't save — check your connection and try Continue again.");
     }
   }
 
@@ -907,7 +907,7 @@ export default function CareLog() {
     }
   }
 
-  // A forgotten passcode makes the existing vault permanently unreadable â that's
+  // A forgotten passcode makes the existing vault permanently unreadable — that's
   // the zero-knowledge design working as intended, not a bug, and nothing here
   // changes that. This just clears the now-inaccessible encrypted data so the app
   // isn't a dead end, and returns to first-run setup for a genuinely new passcode.
@@ -962,16 +962,16 @@ export default function CareLog() {
       const text = await file.text();
       const backup = JSON.parse(text);
       const key = await deriveKey(passcode, backup.saltB64, backup.iterations);
-      // A successful decrypt IS the integrity check â AES-GCM's auth tag makes a
+      // A successful decrypt IS the integrity check — AES-GCM's auth tag makes a
       // tampered or corrupted file fail here rather than silently restoring bad data.
-      // Decrypt and validate the incoming file FIRST, before touching anything â
+      // Decrypt and validate the incoming file FIRST, before touching anything —
       // if it's wrong, nothing about the current session has changed yet.
       const data = await decryptJSON(key, backup.iv, backup.ciphertext);
 
-      // Restoring is genuinely destructive â it replaces everything. Before doing
+      // Restoring is genuinely destructive — it replaces everything. Before doing
       // that, automatically save a snapshot of what's about to be overwritten, using
       // the CURRENT key/salt (not yet switched to the incoming backup's), so there's
-      // always a real, durable way to undo this by re-importing that snapshot later â
+      // always a real, durable way to undo this by re-importing that snapshot later —
       // not just a same-session convenience that's gone the moment the tab closes.
       if (!isFirstRun) {
         await downloadEncryptedBackup(
@@ -1000,7 +1000,7 @@ export default function CareLog() {
         setShowBackup(false);
       }
     } catch (e) {
-      setRestoreError("Couldn't restore â check the file and passcode, or the file may be from a different backup.");
+      setRestoreError("Couldn't restore — check the file and passcode, or the file may be from a different backup.");
     }
   }
 
@@ -1009,7 +1009,7 @@ export default function CareLog() {
   const remainingSlots = MAX_TRACKERS - activeTrackers.length;
 
   // Soft-deleted entries/meds stay in storage (so they're restorable) but are excluded
-  // from every normal read â display, charts, reports, counts. Only the "Recently
+  // from every normal read — display, charts, reports, counts. Only the "Recently
   // deleted" recovery panel reads the raw arrays including deleted items.
   const activeEntries = useMemo(() => entries.filter((e) => !e.deletedAt), [entries]);
   const activeMeds = useMemo(() => meds.filter((m) => !m.deletedAt), [meds]);
@@ -1037,7 +1037,7 @@ export default function CareLog() {
     [notes]
   );
 
-  // Absolute bounds â the full span of everything logged. Zoom/pan and range
+  // Absolute bounds — the full span of everything logged. Zoom/pan and range
   // presets are always clamped within this, so you can't pan into empty space.
   const fullDomain = useMemo(() => {
     const times = [];
@@ -1101,7 +1101,7 @@ export default function CareLog() {
   const knownMedNames = useMemo(() => [...new Set(activeMeds.map((m) => m.name.trim().toLowerCase()))], [activeMeds]);
   const medCatalogCount = knownMedNames.length;
   // Original-case distinct medication names (knownMedNames above is lowercased for
-  // dedup checks) â used for the treatment-medication-linking picker's display.
+  // dedup checks) — used for the treatment-medication-linking picker's display.
   const distinctMedNamesDisplay = useMemo(() => {
     const seen = new Map();
     activeMeds.forEach((m) => {
@@ -1143,7 +1143,7 @@ export default function CareLog() {
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
   }
 
-  // Full history for a tracker (any value type, including booleans) â used by the
+  // Full history for a tracker (any value type, including booleans) — used by the
   // per-tracker History list, most recent first.
   function entriesForTracker(trackerId) {
     return activeEntries
@@ -1163,7 +1163,7 @@ export default function CareLog() {
   }
 
   function deleteEntryValue(entryId, trackerId) {
-    // Soft delete â every entry created by this app only ever holds one tracker's
+    // Soft delete — every entry created by this app only ever holds one tracker's
     // value, so removing that value is equivalent to removing the whole entry.
     // Marked deleted, not erased, so it can be undone from Recently Deleted.
     setEntries((prev) => prev.map((e) => (e.id === entryId ? { ...e, deletedAt: new Date().toISOString() } : e)));
@@ -1203,7 +1203,7 @@ export default function CareLog() {
     setNoteConcernIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
   }
 
-  // Shared by the template-add, custom-tracker, medication, and treatment flows â
+  // Shared by the template-add, custom-tracker, medication, and treatment flows —
   // resolves the selected/typed concerns into a final id list, creating a new
   // Concern only if the typed name doesn't match one that already exists.
   function resolveConcernIds(selectedIds, newName) {
@@ -1228,7 +1228,7 @@ export default function CareLog() {
     const toAdd = template.trackers.filter((tr) => selectedTrackerNames.includes(tr.name));
     if (toAdd.length === 0 || toAdd.length > remainingSlots) return;
 
-    // A tracker can end up tagged with multiple concerns â that's the point, since a
+    // A tracker can end up tagged with multiple concerns — that's the point, since a
     // symptom like a cough can genuinely belong to more than one thing at once.
     const finalConcernIds = resolveConcernIds(selectedConcernIds, newConcernName);
 
@@ -1295,7 +1295,7 @@ export default function CareLog() {
     if (!pendingCustomTracker || remainingSlots <= 0) return;
     const finalConcernIds = resolveConcernIds(selectedConcernIds, newConcernName);
 
-    // Questionnaires reference a QUESTIONNAIRES entry directly â no separate reusable
+    // Questionnaires reference a QUESTIONNAIRES entry directly — no separate reusable
     // CustomTrackerDefinition needed, since QUESTIONNAIRES already is that reusable list.
     let defId = pendingCustomTracker.sourceCustomDefinitionId;
     if (!defId && !pendingCustomTracker.questionnaireId) {
@@ -1398,14 +1398,14 @@ export default function CareLog() {
   }
 
   // ---------- Treatments (ECT, ketamine infusions, chemo, physical therapy, etc.) ----------
-  // Same shape and pattern as medications â clinic-administered rather than self-taken,
+  // Same shape and pattern as medications — clinic-administered rather than self-taken,
   // so kept as a separate list/section rather than mixed into the medication log.
   function addTreatment(atTime, concernSelection, newConcernNameInput) {
     const name = treatmentName.trim();
     if (!name) return;
     const timestamp = atTime ? new Date(atTime).toISOString() : new Date().toISOString();
     // Linked medications: selected known names, plus a typed new one if it doesn't
-    // already match an existing name â same resolve-or-create pattern used for
+    // already match an existing name — same resolve-or-create pattern used for
     // concerns, just without needing to persist a new entity (this is a label list).
     const typed = treatmentNewMedName.trim();
     const finalMedNames = [...treatmentMedNames];
@@ -1470,7 +1470,7 @@ export default function CareLog() {
 
   const reportText = useMemo(() => {
     const since = new Date(Date.now() - 72 * 3600 * 1000);
-    const lines = [`Care Log summary â last 72 hours`, `Generated ${new Date().toLocaleString()}`, ""];
+    const lines = [`Care Log summary — last 72 hours`, `Generated ${new Date().toLocaleString()}`, ""];
     activeTrackers.forEach((t) => {
       const recent = activeEntries
         .filter((e) => e.values[t.id] != null && new Date(e.timestamp) >= since)
@@ -1484,7 +1484,7 @@ export default function CareLog() {
           : t.type === "questionnaire"
             ? `${raw.score}/${t.scaleMax} (${raw.band})`
             : raw;
-        lines.push(`  ${fmtTime(e.timestamp)} â ${v}${t.type === "temperature" ? tempUnitLabel(profile.unitSystem) : ""}`);
+        lines.push(`  ${fmtTime(e.timestamp)} — ${v}${t.type === "temperature" ? tempUnitLabel(profile.unitSystem) : ""}`);
       });
       lines.push("");
     });
@@ -1494,7 +1494,7 @@ export default function CareLog() {
     lines.push("Medications:");
     if (recentMeds.length === 0) lines.push("  none logged");
     else groupMedsByDisplayTime(recentMeds).forEach((g) =>
-      lines.push(`  ${g.label} â ${g.items.map(medLabel).join(", ")}`)
+      lines.push(`  ${g.label} — ${g.items.map(medLabel).join(", ")}`)
     );
     lines.push("");
     const recentTreatments = activeTreatments
@@ -1503,7 +1503,7 @@ export default function CareLog() {
     lines.push("Treatments:");
     if (recentTreatments.length === 0) lines.push("  none logged");
     else groupMedsByDisplayTime(recentTreatments).forEach((g) =>
-      lines.push(`  ${g.label} â ${g.items.map((t) => `${medLabel(t)}${t.medicationNames && t.medicationNames.length > 0 ? ` (with ${t.medicationNames.join(", ")})` : ""}`).join(", ")}`)
+      lines.push(`  ${g.label} — ${g.items.map((t) => `${medLabel(t)}${t.medicationNames && t.medicationNames.length > 0 ? ` (with ${t.medicationNames.join(", ")})` : ""}`).join(", ")}`)
     );
     lines.push("");
     const recentNotes = activeNotes
@@ -1511,7 +1511,7 @@ export default function CareLog() {
       .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
     lines.push("Notes:");
     if (recentNotes.length === 0) lines.push("  none logged");
-    else recentNotes.forEach((n) => lines.push(`  ${fmtTime(n.timestamp)} â ${n.text}`));
+    else recentNotes.forEach((n) => lines.push(`  ${fmtTime(n.timestamp)} — ${n.text}`));
     return lines.join("\n");
   }, [activeTrackers, activeEntries, activeMeds, activeTreatments, activeNotes, profile.unitSystem]);
 
@@ -1538,7 +1538,7 @@ export default function CareLog() {
         </p>
         <div style={{ background: redSoft, border: `1px solid ${red}`, borderRadius: 12, padding: 12, margin: "0 0 18px" }}>
           <p style={{ fontSize: 14, color: ink, margin: 0, fontWeight: 600 }}>
-            There's no account and no password reset. If you forget this passcode, your data can't be recovered â by us or anyone else. Write it down somewhere safe.
+            There's no account and no password reset. If you forget this passcode, your data can't be recovered — by us or anyone else. Write it down somewhere safe.
           </p>
         </div>
         {!setupRestoreMode ? (
@@ -1580,7 +1580,7 @@ export default function CareLog() {
     return (
       <Screen title="About the person you're tracking">
         <p style={{ fontSize: 14, color: inkSoft, margin: "0 0 18px" }}>
-          Only age is required. This helps show age-appropriate ranges â it never limits which
+          Only age is required. This helps show age-appropriate ranges — it never limits which
           trackers are available to you.
         </p>
         <div style={{ display: "flex", gap: 8 }}>
@@ -1592,7 +1592,7 @@ export default function CareLog() {
           </Field>
         </div>
         <Field label="Ethnic background (optional)">
-          <input value={profileDraft.ethnicity} onChange={(e) => setProfileDraft((p) => ({ ...p, ethnicity: e.target.value }))} style={inputStyle} placeholder="Prefer not to say â leave blank" />
+          <input value={profileDraft.ethnicity} onChange={(e) => setProfileDraft((p) => ({ ...p, ethnicity: e.target.value }))} style={inputStyle} placeholder="Prefer not to say — leave blank" />
         </Field>
         {errorMsg && <div style={errorStyle}>{errorMsg}</div>}
         <button style={primaryBtn} onClick={handleSaveProfile}>Continue</button>
@@ -1629,10 +1629,10 @@ export default function CareLog() {
         ) : (
           <div style={{ background: redSoft, border: `1px solid ${red}`, borderRadius: 12, padding: 12, marginTop: 16 }}>
             <p style={{ fontSize: 13, color: ink, margin: "0 0 8px", fontWeight: 600 }}>
-              There's no way to recover a forgotten passcode â that's the zero-knowledge design working as intended, not something we can override.
+              There's no way to recover a forgotten passcode — that's the zero-knowledge design working as intended, not something we can override.
             </p>
             <p style={{ fontSize: 13, color: ink, margin: "0 0 10px" }}>
-              Starting fresh only erases Care Log's own data on this device â not your phone, not any other app, nothing else. It's already unreadable without the right passcode, so nothing accessible is being lost, but this makes that permanent and can't be undone.
+              Starting fresh only erases Care Log's own data on this device — not your phone, not any other app, nothing else. It's already unreadable without the right passcode, so nothing accessible is being lost, but this makes that permanent and can't be undone.
             </p>
             <div style={{ display: "flex", gap: 8 }}>
               <button style={{ ...primaryBtnSmall, background: red }} onClick={startFresh}>
@@ -1679,7 +1679,7 @@ export default function CareLog() {
           <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: 14, marginBottom: 16 }}>
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Recently deleted</div>
             <p style={{ fontSize: 12, color: inkSoft, margin: "0 0 10px" }}>
-              Deleting never happens permanently by accident â anything you've deleted stays here until you restore it.
+              Deleting never happens permanently by accident — anything you've deleted stays here until you restore it.
             </p>
             {deletedEntries.length === 0 && deletedMeds.length === 0 && deletedFlaggedPeriods.length === 0 && deletedTreatments.length === 0 && deletedNotes.length === 0 && (
               <div style={{ fontSize: 13, color: inkSoft }}>Nothing here right now.</div>
@@ -1693,7 +1693,7 @@ export default function CareLog() {
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{trackerName}</div>
                     <div style={{ fontSize: 12, color: inkSoft }}>
-                      {typeof value === "boolean" ? (value ? "Present" : "Absent") : value} Â· {fmtTime(e.timestamp)}
+                      {typeof value === "boolean" ? (value ? "Present" : "Absent") : value} · {fmtTime(e.timestamp)}
                     </div>
                   </div>
                   <button style={primaryBtnSmall} onClick={() => restoreEntry(e.id)}>Restore</button>
@@ -1721,7 +1721,7 @@ export default function CareLog() {
             {deletedNotes.map((n) => (
               <div key={n.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: `1px solid ${paperDark}` }}>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>{n.text.length > 40 ? `${n.text.slice(0, 40)}â¦` : n.text}</div>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>{n.text.length > 40 ? `${n.text.slice(0, 40)}…` : n.text}</div>
                   <div style={{ fontSize: 12, color: inkSoft }}>{fmtTime(n.timestamp)}</div>
                 </div>
                 <button style={primaryBtnSmall} onClick={() => restoreNote(n.id)}>Restore</button>
@@ -1731,7 +1731,7 @@ export default function CareLog() {
               <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: `1px solid ${paperDark}` }}>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 600 }}>{p.label}</div>
-                  <div style={{ fontSize: 12, color: inkSoft }}>{p.startDate}{p.endDate ? ` â ${p.endDate}` : " (ongoing)"}</div>
+                  <div style={{ fontSize: 12, color: inkSoft }}>{p.startDate}{p.endDate ? ` – ${p.endDate}` : " (ongoing)"}</div>
                 </div>
                 <button style={primaryBtnSmall} onClick={() => restoreFlaggedPeriod(p.id)}>Restore</button>
               </div>
@@ -1742,7 +1742,7 @@ export default function CareLog() {
           <div style={{ background: redSoft, border: `1px solid ${red}`, borderRadius: 14, padding: 14, marginBottom: 18 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: red, marginBottom: 6 }}>Emergency Resources</div>
             <p style={{ fontSize: 13, color: ink, margin: 0 }}>
-              This section is a placeholder â real resource information (crisis lines, poison control,
+              This section is a placeholder — real resource information (crisis lines, poison control,
               and other emergency contacts) hasn't been added yet. Care Log is symptom-tracking software,
               not an emergency or crisis service; in an actual emergency, contact local emergency services directly.
             </p>
@@ -1757,13 +1757,13 @@ export default function CareLog() {
                 style={{ ...toggleBtn, ...(profile.unitSystem === "imperial" ? toggleBtnActive : {}) }}
                 onClick={() => setProfile((p) => ({ ...p, unitSystem: "imperial" }))}
               >
-                Â°F (imperial)
+                °F (imperial)
               </button>
               <button
                 style={{ ...toggleBtn, ...(profile.unitSystem === "metric" ? toggleBtnActive : {}) }}
                 onClick={() => setProfile((p) => ({ ...p, unitSystem: "metric" }))}
               >
-                Â°C (metric)
+                °C (metric)
               </button>
             </div>
           </div>
@@ -1779,11 +1779,11 @@ export default function CareLog() {
 
             <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${paperDark}` }}>
               <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Restore from a backup</div>
-              <p style={{ fontSize: 12, color: red, margin: "0 0 8px" }}>This replaces everything currently in the app â before it does, a snapshot of what's here now downloads automatically, so this can always be undone by restoring that file.</p>
+              <p style={{ fontSize: 12, color: red, margin: "0 0 8px" }}>This replaces everything currently in the app — before it does, a snapshot of what's here now downloads automatically, so this can always be undone by restoring that file.</p>
               <input type="file" accept="application/json" onChange={(e) => setRestoreFile(e.target.files[0] || null)} style={{ ...inputStyle, marginBottom: 8 }} />
               <input type="password" placeholder="Backup passcode" value={restorePasscode} onChange={(e) => setRestorePasscode(e.target.value)} style={{ ...inputStyle, marginBottom: 8 }} />
               {restoreError && <div style={errorStyle}>{restoreError}</div>}
-              {restoreSuccess && <div style={{ ...errorStyle, background: tealSoft, color: teal, borderColor: teal }}>Restored â a snapshot of your previous data was also saved to your downloads, in case you want to undo this.</div>}
+              {restoreSuccess && <div style={{ ...errorStyle, background: tealSoft, color: teal, borderColor: teal }}>Restored — a snapshot of your previous data was also saved to your downloads, in case you want to undo this.</div>}
               <button
                 style={{ ...primaryBtnSmall, opacity: !restoreFile || !restorePasscode ? 0.5 : 1 }}
                 disabled={!restoreFile || !restorePasscode}
@@ -1896,7 +1896,7 @@ export default function CareLog() {
               const ungrouped = activeTrackers.filter((t) => !(t.concernIds || []).length);
 
               if (concernGroups.length === 0) {
-                // No concerns in use yet â the toggle would be pointless, just show the flat list.
+                // No concerns in use yet — the toggle would be pointless, just show the flat list.
                 return activeTrackers.map((t) => renderCard(t, "flat"));
               }
 
@@ -1947,7 +1947,7 @@ export default function CareLog() {
                                         background: amberSoft, color: ink, padding: "4px 8px", borderRadius: 999,
                                       }}
                                     >
-                                      <strong>{p.label}</strong>: {p.startDate}{p.endDate ? ` â ${p.endDate}` : " (ongoing)"}
+                                      <strong>{p.label}</strong>: {p.startDate}{p.endDate ? ` – ${p.endDate}` : " (ongoing)"}
                                       <button
                                         aria-label={`Remove ${p.label} period`}
                                         onClick={() => deleteFlaggedPeriod(p.id)}
@@ -2093,7 +2093,7 @@ export default function CareLog() {
 
         {saveError && (
           <div style={{ ...errorStyle, marginTop: 16 }}>
-            Couldn't save changes â your entries are still here in this session, but retry saving before closing the app.
+            Couldn't save changes — your entries are still here in this session, but retry saving before closing the app.
           </div>
         )}
       </div>
@@ -2160,7 +2160,7 @@ function TrackerCard({ tracker, series, latest, history, unitSystem, meds, treat
     if (tracker.type === "temperature") return `${displayTemp(v, unitSystem).toFixed(1)}${unitLabel}`;
     return `${v}`;
   }
-  const lastSummary = latest ? `${formatValue(latest.values[tracker.id])}${unitLabel || ""} Â· ${fmtTimeShort(latest.timestamp)}` : "No readings yet";
+  const lastSummary = latest ? `${formatValue(latest.values[tracker.id])}${unitLabel || ""} · ${fmtTimeShort(latest.timestamp)}` : "No readings yet";
 
   const historyShown = showAllHistory ? history : history.slice(0, 6);
 
@@ -2283,7 +2283,7 @@ function TrackerCard({ tracker, series, latest, history, unitSystem, meds, treat
                   : tracker.type === "temperature"
                     ? displayTemp(latest.values[tracker.id], unitSystem).toFixed(1)
                     : latest.values[tracker.id]}
-              {unitLabel || ""} Â· {fmtTimeShort(latest.timestamp)}
+              {unitLabel || ""} · {fmtTimeShort(latest.timestamp)}
             </div>
           )}
         </div>
@@ -2462,7 +2462,7 @@ function ConcernPicker({ concerns, selectedConcernIds, toggleConcernSelection, n
     <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${paperDark}` }}>
       <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Health concern (optional)</div>
       <p style={{ fontSize: 12, color: inkSoft, margin: "0 0 8px" }}>
-        Group this under a concern so you can view it together with related trackers â a symptom can belong to more than one.
+        Group this under a concern so you can view it together with related trackers — a symptom can belong to more than one.
       </p>
       {concerns.length > 0 && (
         <div style={{ marginBottom: 8 }}>
@@ -2502,7 +2502,7 @@ function TemplatePicker({
   // ---------- Custom tracker: name + type form ----------
   if (showCustomTrackerForm) {
     const TYPE_OPTIONS = [
-      { key: "scale", label: "Rate severity (0â5)" },
+      { key: "scale", label: "Rate severity (0–5)" },
       { key: "boolean", label: "Yes / No" },
       { key: "number", label: "Number" },
     ];
@@ -2593,7 +2593,7 @@ function TemplatePicker({
           </button>
           <div style={{ fontSize: 18, fontWeight: 700 }}>{activeTemplate.label}</div>
         </div>
-        <p style={{ fontSize: 13, color: inkSoft, margin: "4px 0 12px" }}>Choose which to track â up to {remainingSlots} on the free plan.</p>
+        <p style={{ fontSize: 13, color: inkSoft, margin: "4px 0 12px" }}>Choose which to track — up to {remainingSlots} on the free plan.</p>
         {activeTemplate.trackers.map((tr) => {
           const checked = selectedTrackerNames.includes(tr.name);
           return (
@@ -2614,7 +2614,7 @@ function TemplatePicker({
 
         {overLimit && (
           <div style={{ ...errorStyle, marginTop: 10 }}>
-            Free plan: {remainingSlots} tracker{remainingSlots === 1 ? "" : "s"} available â uncheck one to continue.
+            Free plan: {remainingSlots} tracker{remainingSlots === 1 ? "" : "s"} available — uncheck one to continue.
           </div>
         )}
         {remainingSlots === 0 && (
@@ -2646,7 +2646,7 @@ function TemplatePicker({
       <div style={{ position: "relative", marginBottom: 14 }}>
         <Search size={16} color={inkSoft} style={{ position: "absolute", left: 12, top: 14 }} />
         <input
-          placeholder="Search â cough, rash, headache..."
+          placeholder="Search — cough, rash, headache..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           style={{ ...inputStyle, paddingLeft: 34 }}
@@ -2663,7 +2663,7 @@ function TemplatePicker({
             <button key={d.id} style={templateRow} onClick={() => selectExistingCustomDef(d)}>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{d.name}</div>
               <div style={{ fontSize: 12, color: inkSoft, marginTop: 2 }}>
-                {d.type === "scale" ? `Severity 0â${d.scaleMax || 5}` : d.type === "boolean" ? "Yes / No" : "Number"}
+                {d.type === "scale" ? `Severity 0–${d.scaleMax || 5}` : d.type === "boolean" ? "Yes / No" : "Number"}
               </div>
             </button>
           ))}
@@ -3140,7 +3140,7 @@ function NoteSection({ notes, noteText, setNoteText, noteConcernIds, toggleNoteC
       {!collapsed && (
       <>
       <p style={{ fontSize: 12, color: inkSoft, margin: "0 0 10px" }}>
-        Time-grounded context that doesn't fit a tracker â how the day went, what changed, anything worth remembering later.
+        Time-grounded context that doesn't fit a tracker — how the day went, what changed, anything worth remembering later.
       </p>
       <textarea
         placeholder="What's worth noting right now?"
@@ -3270,7 +3270,7 @@ function GlobalStyle() {
   );
 }
 
-// ---------- Shared inline styles (kept static â no animated properties) ----------
+// ---------- Shared inline styles (kept static — no animated properties) ----------
 const inputStyle = {
   width: "100%", border: `1px solid ${border}`, borderRadius: 10, padding: "12px 12px",
   fontSize: 16, background: paper, color: ink,
