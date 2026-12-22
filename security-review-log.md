@@ -20,7 +20,7 @@ Flag levels:
 | 3 | 2026-08-08 | Physician-share token generation (randomness source, length, expiry enforcement) | Predictable or long-lived tokens = unauthorized access to a patient's health data via a guessed/leaked link | 🔴 | Not yet built |
 | 4 | 2026-08-08 | App-level biometric/passcode lock implementation | Bypassable lock = local encryption is moot if the app itself doesn't gate viewing | 🟡 | Not yet built |
 | 5 | 2026-08-08 | Dependency selection for crypto libraries (must be established, not custom) | Hand-rolled or obscure crypto libraries are a classic source of exploitable bugs | 🔴 | Not yet decided |
-| 6 | 2026-08-08 | CI security tooling setup (SAST + dependency scanning) | Determines whether future bugs get caught automatically or only by luck | 🟡 | Not yet built |
+| 6 | 2026-08-08 | CI security tooling setup (SAST + dependency scanning) | Determines whether future bugs get caught automatically or only by luck | 🟡 | Built — see Automated coverage below |
 | 7 | 2026-08-08 | Logging/crash-report configuration | Easy to accidentally log sensitive fields (temps, med names, notes) without noticing | 🟡 | Not yet built |
 
 ---

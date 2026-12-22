@@ -1,0 +1,7 @@
+{
+  "name": "simplesymptomtracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Care Log: local-first, privacy-first symptom and medication tracker",
+  "license": "AGPL-3.0-or-later"
+}
